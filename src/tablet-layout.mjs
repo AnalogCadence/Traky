@@ -4,6 +4,7 @@ export function tabletLayout(platform, width) {
   return {
     tablet,
     twoPane: tablet && width >= 720,
+    showHomeRecentlyWatched: !tablet,
     posterColumns: tablet ? width >= 1040 ? 6 : width >= 800 ? 5 : 4 : 0,
   };
 }
