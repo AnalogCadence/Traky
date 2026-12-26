@@ -437,7 +437,7 @@ function TrakyApp(){
   return ()=>{clearInterval(timer);sub.remove();};
  },[calendarOpen]);
  const {width}=useWindowDimensions();
- const {tablet,twoPane,posterColumns,showHomeRecentlyWatched}=tabletLayout(Platform.OS,width);
+ const {tablet,twoPane,posterColumns,showHomeRecentlyWatched,homeUpcomingLimit}=tabletLayout(Platform.OS,width);
  const homeCalendar=(!compactHome||twoPane)&&tab==='Home'&&!query.trim();
  const wantsAll=sheet?.mode==='calendar'&&calendarView==='All shows';
  const [alertCalendar,setAlertCalendar]=useState(false);
@@ -1065,9 +1065,9 @@ function TrakyApp(){
    <View style={s.space}><Head>Upcoming episodes</Head><Btn text="Calendar" label="Open the full release calendar" onPress={showCalendar}/></View>
    {traktSession?(myReleases.loading&&!myReleases.rows.length?null:
     myReleases.error?<><Meta accessibilityRole="alert">{myReleases.error}</Meta><Btn text="Retry calendar" onPress={()=>setCalendarRetry(n=>n+1)}/></>:
-    myReleases.rows.length?myReleases.rows.slice(0,4).map(({key,at,item,episode})=><MediaRow episodeCard key={key} item={item} caption={`${Number.isFinite(at)?displayRelease(at):episode.airdate+' · TIME TBA'} · ${code(episode)} · ${episode.name}`} onPress={()=>{open(item);setEpisode(episode);}}/>):
+    myReleases.rows.length?myReleases.rows.slice(0,homeUpcomingLimit).map(({key,at,item,episode})=><MediaRow episodeCard key={key} item={item} caption={`${Number.isFinite(at)?displayRelease(at):episode.airdate+' · TIME TBA'} · ${code(episode)} · ${episode.name}`} onPress={()=>{open(item);setEpisode(episode);}}/>):
     <Meta>No scheduled releases for your Trakt shows in the next {personalDays} days.</Meta>):
-    next.length?next.slice(0,4).map(({m,upcoming})=><MediaRow episodeCard key={m.key} item={m} caption={`${upcoming.airdate} · ${code(upcoming)} · ${upcoming.name}`} onPress={()=>{open(m);setEpisode(upcoming);}}/>):
+    next.length?next.slice(0,homeUpcomingLimit).map(({m,upcoming})=><MediaRow episodeCard key={m.key} item={m} caption={`${upcoming.airdate} · ${code(upcoming)} · ${upcoming.name}`} onPress={()=>{open(m);setEpisode(upcoming);}}/>):
     upNextLoading?null:<Meta>No scheduled releases found for your saved shows.</Meta>}
 </>;
    const recent=showHomeRecentlyWatched?<>
