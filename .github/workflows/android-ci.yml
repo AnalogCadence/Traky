@@ -46,6 +46,19 @@ jobs:
           node -e 'const c=require("./google-services.json"); if(!c.client.some(x=>x.client_info.android_client_info.package_name==="app.cueboard.preview"&&x.api_key.length)) process.exit(1)'
       - run: npm test
       - run: npx --no-install expo prebuild --platform android --no-install
+      - name: Verify notification icon resources
+        run: |
+          python - <<'PYTHON'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          android = '{http://schemas.android.com/apk/res/android}'
+          root = ET.parse('android/app/src/main/AndroidManifest.xml').getroot()
+          metadata = {e.get(android+'name'): e.get(android+'resource') for e in root.find('application').findall('meta-data')}
+          for key in ('com.google.firebase.messaging.default_notification_icon', 'expo.modules.notifications.default_notification_icon'):
+              assert metadata.get(key) == '@drawable/notification_icon', (key, metadata.get(key))
+          for density in ('mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi'):
+              assert (Path('android/app/src/main/res') / ('drawable-'+density) / 'notification_icon.png').is_file(), density
+          PYTHON
       - name: Compile candidate APK without production signing
         run: |
           set -euo pipefail
