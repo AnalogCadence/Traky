@@ -1,0 +1,30 @@
+name: Hide previous Android releases
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  hide:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Archive old public releases as private drafts
+        shell: bash
+        run: |
+          set -euo pipefail
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest")"
+          jq -e '.tag_name == "v1.0.0-android" and .draft == false and any(.assets[]; .name == "Traky-1.0.0-Android.apk" and .state == "uploaded")' <<<"$latest" >/dev/null
+          # One-time reset: exact previously published Android releases only.
+          for pair in 498473852:v1.0.22-android 498448092:v1.0.21-android 498203527:v1.0.18-android 498067962:v1.0.13-android 497988112:v1.0.12-android 497967023:v1.0.11-android 497663220:v1.0.10-android 497634194:v1.0.9-android; do
+            id="${pair%%:*}"
+            tag="${pair#*:}"
+            record="$(gh api "repos/$GITHUB_REPOSITORY/releases/$id")"
+            jq -e --arg tag "$tag" '.tag_name == $tag and all(.assets[]; (.name | endswith(".ipa")) | not)' <<<"$record" >/dev/null
+            if [[ "$(jq -r .draft <<<"$record")" == false ]]; then
+              gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=true --jq '{tag_name,draft}'
+            fi
+            gh api "repos/$GITHUB_REPOSITORY/releases/$id" --jq .draft | grep -x true
+          done
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name | grep -x v1.0.0-android
