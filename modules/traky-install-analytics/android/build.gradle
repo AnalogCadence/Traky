@@ -1,0 +1,13 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+group = 'expo.modules.trakyanalytics'
+version = '1.0.0'
+android {
+  namespace "expo.modules.trakyanalytics"
+}
+dependencies {
+  // Matches the Firebase release family used by Expo Notifications (messaging 25.0.1).
+  implementation 'com.google.firebase:firebase-analytics:23.0.0'
+}

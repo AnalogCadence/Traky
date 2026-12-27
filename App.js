@@ -10,6 +10,7 @@ import {exactWatchEventId} from './src/watch-undo.mjs';
 import {startupContentReady,queuePresentation} from './src/startup.mjs';
 import {clearEpisodeAlerts,useEpisodeAlerts} from './src/TrakyEpisodeAlerts';
 import {useAnnouncements} from './src/TrakyAnnouncements';
+import {useUsageAnalytics} from './src/TrakyUsageAnalytics';
 import DetailMenu from './src/DetailMenu';
 import {menuLabel} from './src/menu-style.mjs';
 import {detailMenuGroups} from './src/detail-menu.mjs';
@@ -502,6 +503,7 @@ function TrakyApp(){
  [ready,traktSession,myReleases.session,myReleases.loading,myReleases.error,myReleases.rows,scopedShowPreferences]);
  const episodeAlerts=useEpisodeAlerts(alertRows,Boolean(traktSession),setNotice);
  const announcements=useAnnouncements(setNotice);
+ const usageAnalytics=useUsageAnalytics(startupReady,setNotice);
  useEffect(()=>{setAlertCalendar(episodeAlerts.enabled);},[episodeAlerts.enabled]);
  const updateShowPreference=(item,status)=>{
   change({type:'showPreference',item,status});
@@ -1020,6 +1022,13 @@ function TrakyApp(){
      </>}
     </View>
     <Meta>Open Traky regularly to keep the alert schedule current.</Meta>
+   </SettingsSection>}
+   {usageAnalytics.available&&<SettingsSection title="PRIVACY">
+    <View style={s.settingsCard}>
+     <SettingsRow icon="info" label="USAGE ANALYTICS" description="Optional installation and active-use statistics" trailing={<Switch accessibilityLabel="Share usage analytics" value={usageAnalytics.enabled} onValueChange={usageAnalytics.change} disabled={!usageAnalytics.ready} trackColor={{false:p.switchOff,true:accent}} ios_backgroundColor={p.switchOff}/>}/>
+     <SettingsRow divider icon="info" label="PRIVACY NOTICE" onPress={()=>Linking.openURL('https://gettraky.com/privacy')}/>
+    </View>
+    <Meta>Trakt account details and watch history are never included.</Meta>
    </SettingsSection>}
    <SettingsSection title="ABOUT TRAKY">
     <View style={s.settingsCard}>

@@ -18,9 +18,15 @@ Android uses its registered HTTPS App Link and public OAuth client ID. Retaining
 
 ## Notifications
 
-In Profile → Settings → Notifications, enable Traky Announcements to opt into developer messages; new episode alerts are a separate preference. Announcements are delivered through Firebase Cloud Messaging on supported Android devices. No analytics SDK or server credentials are included, and no Trakt data, watch history, or user account IDs are uploaded to Firebase. FCM processes the device registration identifier needed to route messages. The Firebase client configuration identifies this public Android app and cannot send messages. Keep the local `google-services.json` file out of Git; the Android compile workflow restores it from an encrypted GitHub Actions secret.
+In Profile → Settings → Notifications, enable Traky Announcements to opt into developer messages; new episode alerts are a separate preference. Announcements are delivered through Firebase Cloud Messaging on supported Android devices. No server credentials, Trakt data, watch history, or user account IDs are uploaded to Firebase. FCM processes the device registration identifier needed to route messages. The Firebase client configuration identifies this public Android app and cannot send messages. Keep the local `google-services.json` file out of Git; the Android compile workflow restores it from an encrypted GitHub Actions secret.
 
 For authorized developers, use Firebase Console → Messaging → Create campaign → Firebase Notification messages. Select **Topic**, enter `traky-announcements`, and set the Android notification channel to `traky-announcements` (or the custom data field `channelId` with that value). Do not target All users; topic targeting respects completed opt-outs. Disabling announcements may require a connection to finish unsubscribing; Android notification settings can silence the channel immediately. Use a test device before sending announcements.
+
+## Installation analytics
+
+Google Firebase Analytics measures first opens and active app instances only after an explicit opt-in. In Profile → Settings → Privacy, users can disable collection at any time. Advertising identifiers, ad personalization and automatic screen reporting are disabled; no Trakt account, titles, or watch history are supplied. A first open after enabling analytics is not proof of a new installation, and an active app instance is not proof of a unique person or a currently installed copy.
+
+In Firebase Console, link Google Analytics for the project and use Analytics → Dashboard for New users and Active users (choose the reporting period). Verify with DebugView on a consented test device before publishing; reports may be delayed. See the [privacy notice](https://gettraky.com/privacy).
 
 ## Builds and releases
 
