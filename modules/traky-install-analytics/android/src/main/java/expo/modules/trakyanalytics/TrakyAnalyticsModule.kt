@@ -13,30 +13,35 @@ class TrakyAnalyticsModule : Module() {
   private val preferences
     get() = context.getSharedPreferences("traky_usage_analytics", Context.MODE_PRIVATE)
 
+  @Synchronized
+  private fun applyEnabled(enabled: Boolean, reset: Boolean = false): String {
+    check(FirebaseApp.getApps(context).isNotEmpty()) { "Analytics is unavailable" }
+    val preference = if (enabled) "on" else "off"
+    check(preferences.edit().putString("consent", preference).commit()) { "Could not save analytics preference" }
+    val analytics = FirebaseAnalytics.getInstance(context)
+    analytics.setConsent(mapOf(
+      FirebaseAnalytics.ConsentType.AD_STORAGE to FirebaseAnalytics.ConsentStatus.DENIED,
+      FirebaseAnalytics.ConsentType.AD_USER_DATA to FirebaseAnalytics.ConsentStatus.DENIED,
+      FirebaseAnalytics.ConsentType.AD_PERSONALIZATION to FirebaseAnalytics.ConsentStatus.DENIED,
+      FirebaseAnalytics.ConsentType.ANALYTICS_STORAGE to
+        if (enabled) FirebaseAnalytics.ConsentStatus.GRANTED else FirebaseAnalytics.ConsentStatus.DENIED
+    ))
+    analytics.setAnalyticsCollectionEnabled(enabled)
+    if (!enabled && reset) analytics.resetAnalyticsData()
+    return preference
+  }
+
   override fun definition() = ModuleDefinition {
     Name("TrakyInstallAnalytics")
 
-    AsyncFunction("getPreference") {
+    AsyncFunction("initialize") {
       if (FirebaseApp.getApps(context).isEmpty()) "unavailable"
-      else preferences.getString("consent", "unset") ?: "unset"
+      // Start automatically after the app loads; never override a user's saved opt-out.
+      else applyEnabled(preferences.getString("consent", "on") != "off")
     }
 
     AsyncFunction("setEnabled") { enabled: Boolean ->
-      check(FirebaseApp.getApps(context).isNotEmpty()) { "Analytics is unavailable" }
-      val analytics = FirebaseAnalytics.getInstance(context)
-      analytics.setConsent(mapOf(
-        FirebaseAnalytics.ConsentType.AD_STORAGE to FirebaseAnalytics.ConsentStatus.DENIED,
-        FirebaseAnalytics.ConsentType.AD_USER_DATA to FirebaseAnalytics.ConsentStatus.DENIED,
-        FirebaseAnalytics.ConsentType.AD_PERSONALIZATION to FirebaseAnalytics.ConsentStatus.DENIED,
-        FirebaseAnalytics.ConsentType.ANALYTICS_STORAGE to
-          if (enabled) FirebaseAnalytics.ConsentStatus.GRANTED else FirebaseAnalytics.ConsentStatus.DENIED
-      ))
-      analytics.setAnalyticsCollectionEnabled(enabled)
-      if (!enabled) analytics.resetAnalyticsData()
-      // Only Firebase's standard first-open/session metrics; never send account or viewing data.
-      val preference = if (enabled) "on" else "off"
-      check(preferences.edit().putString("consent", preference).commit()) { "Could not save analytics preference" }
-      preference
+      applyEnabled(enabled, reset = !enabled)
     }
   }
 }

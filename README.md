@@ -24,7 +24,7 @@ For authorized developers, use Firebase Console → Messaging → Create campaig
 
 ## Installation analytics
 
-Google Firebase Analytics measures first opens and active app instances only after an explicit opt-in. In Profile → Settings → Privacy, users can disable collection at any time. Advertising identifiers, ad personalization and automatic screen reporting are disabled; no Trakt account, titles, or watch history are supplied. A first open after enabling analytics is not proof of a new installation, and an active app instance is not proof of a unique person or a currently installed copy.
+Google Firebase Analytics measures first opens and active app instances automatically after the app loads. There is no startup opt-in popup. In Profile → Settings → Privacy, users can disable collection at any time; a saved opt-out is never overridden. Advertising identifiers, ad personalization and automatic screen reporting are disabled; no Trakt account, titles, or watch history are supplied. A first open after analytics is introduced is not proof of a new installation, and an active app instance is not proof of a unique person or a currently installed copy.
 
 In Firebase Console, link Google Analytics for the project and use Analytics → Dashboard for New users and Active users (choose the reporting period). Verify with DebugView on a consented test device before publishing; reports may be delayed. See the [privacy notice](https://gettraky.com/privacy).
 

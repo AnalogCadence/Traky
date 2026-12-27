@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const require=createRequire(import.meta.url);
-test('installation analytics is opt-in and advertising identifiers are removed',()=>{
+test('analytics is disabled before app initialization and advertising identifiers are removed',()=>{
  const modResults={manifest:{$:{},application:[{$:{'android:name':'.MainApplication'}}]}};
  const plugin=require('../plugins/with-android-announcements.js');
  const data=plugin({}).mods.android.manifest;
@@ -25,8 +25,12 @@ test('native analytics is Android only and performs no custom watch or account l
  assert.deepEqual(config.platforms,['android']);
  const kotlin=read(base+'android/src/main/java/expo/modules/trakyanalytics/TrakyAnalyticsModule.kt');
  assert.match(kotlin,/setAnalyticsCollectionEnabled\(enabled\)/);
- assert.match(kotlin,/if \(!enabled\) analytics\.resetAnalyticsData\(\)/);
+ assert.match(kotlin,/if \(!enabled && reset\) analytics\.resetAnalyticsData\(\)/);
  assert.doesNotMatch(kotlin,/logEvent\(|setUserId\(|setUserProperty\(/);
- assert.match(read('src/TrakyUsageAnalytics.android.js'),/preference!==\x27unset\x27/);
+ assert.match(kotlin,/preferences\.getString\("consent", "on"\) != "off"/);
+ assert.match(read('src/TrakyUsageAnalytics.android.js'),/native\.initialize\(\)/);
+ assert.doesNotMatch(read('src/TrakyUsageAnalytics.android.js'),/Alert\.alert/);
+ const gradle=read(base+'android/build.gradle');
+ assert.match(gradle,/versionName "1\.0\.0"/);
  assert.match(read('src/TrakyUsageAnalytics.js'),/available:false/);
 });

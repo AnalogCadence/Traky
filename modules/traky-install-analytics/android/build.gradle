@@ -6,6 +6,10 @@ group = 'expo.modules.trakyanalytics'
 version = '1.0.0'
 android {
   namespace "expo.modules.trakyanalytics"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
 }
 dependencies {
   // Matches the Firebase release family used by Expo Notifications (messaging 25.0.1).
