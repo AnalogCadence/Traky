@@ -10,5 +10,7 @@ test('show menu keeps watchlist, personal, links, season, cast and preference ac
 });
 test('episode menu preserves watch controls, excludes show-only items and does not enable upcoming episode watches',()=>{
  assert.deepEqual(actions({episode:true}).map(x=>x.id),['log','checkIn','rating','review','share']);
+ assert.equal(actions({episode:true})[0].label,'Watched');
+ assert.equal(actions({episode:true}).find(x=>x.id==='review').label,'Review');
  assert.deepEqual(actions({episode:true,notReleased:true}).map(x=>x.id),['rating','review','share']);
 });

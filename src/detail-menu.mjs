@@ -2,14 +2,14 @@ export function detailMenuGroups({episode,notReleased,saved,rating,preference,ha
  const action=(id,label,icon)=>({id,label,icon});
  const groups=[
   episode?(notReleased?[]:[
-   action('log','Log watch','checkmark'),action('checkIn','Check in','play'),
+   action('log','Watched','checkmark'),action('checkIn','Check in','play'),
   ]):[
    action('watchlist',saved?'Remove from Watchlist':'Add to Watchlist',saved?'bookmark.fill':'bookmark'),
    action('list','Add to list','list.bullet'),
   ],
   [
    action('rating',rating?`Rate again · ${rating}/10`:'Rate','star'),
-   action('review','Private review','square.and.pencil'),
+   action('review',episode?'Review':'Private review','square.and.pencil'),
    action('share','Share','square.and.arrow.up'),
    ...(!episode&&hasSeason?[action('seasonRating','Rate this season','star.circle')]:[]),
   ],
