@@ -98,3 +98,27 @@ jobs:
           set -euo pipefail
           (cd release && sha256sum -c SHA256SUMS.txt)
           gh release create "v$VERSION-android" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --title "Traky v$VERSION" --latest --notes "Signed Android APK with production Trakt login." "release/Traky-$VERSION-Android.apk" release/SHA256SUMS.txt
+      - name: Check out website update script
+        if: ${{ inputs.publish }}
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: website-updater
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Update gettraky.com static download link and version
+        if: ${{ inputs.publish }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+          VERCEL_PROJECT_NAME: traky-tv
+          VERSION: ${{ steps.candidate.outputs.version }}
+          APK_PATH: release/Traky-${{ steps.candidate.outputs.version }}-Android.apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${VERCEL_TOKEN:-}" ]]; then
+            echo "::warning::VERCEL_TOKEN is not configured; skipping gettraky.com static HTML update. Browser JS still auto-updates from GitHub Releases."
+            exit 0
+          fi
+          node website-updater/scripts/update-website.mjs
