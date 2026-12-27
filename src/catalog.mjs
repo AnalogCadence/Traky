@@ -1,6 +1,6 @@
 import {genreSlug,genreMatches} from "./genres.mjs";
 import {artworkUrl,mediaUrl} from "./artwork.mjs";
-import {previewClientId} from "./trakt-public-config.mjs";
+import {productionClientId} from "./trakt-public-config.mjs";
 const episodeRows=(titles)=>titles.map((name,i)=>({season:1,number:i+1,name}));
 const show=(id,title,year,genre,service,colors,summary,titles)=>({key:`tv:${id}`,id,kind:'show',title,year,genre,service,colors,summary,
   poster: {44933:'https://static.tvmaze.com/uploads/images/medium_portrait/548/1371406.jpg',54198:'https://static.tvmaze.com/uploads/images/medium_portrait/629/1574642.jpg',37336:'https://static.tvmaze.com/uploads/images/medium_portrait/506/1265637.jpg'}[id],
@@ -20,7 +20,7 @@ export const featured=[
   film('Aavesham',2024,'Comedy',['#ca7251','#431f27'],'Three students befriend an eccentric local gangster.'),
 ];
 function plain(s){return String(s||'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim()}
-export const trId=process.env.EXPO_PUBLIC_TRAKT_CLIENT_ID || previewClientId;
+export const trId=process.env.EXPO_PUBLIC_TRAKT_CLIENT_ID || productionClientId;
 export const palette=[['#5f8272','#32434e'],['#b56f55','#473636'],['#6b7899','#242c41'],['#a59465','#494232']];
 async function request(url,{signal,headers,timeoutMs=12000}={}) {
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);

@@ -18,6 +18,7 @@ import {explorePosterColumns,minimalIosChrome,mobileTabScreens,nativeIosTabs,tab
 import {makeState,newId,reduce,sanitizeState,today,validDay,epKey,progress} from './src/model.mjs';
 import {featured,enrich,matchLocal,searchRemote,merge,fetchEpisodes,fetchCast,fetchMovieDetails,trending,trakt,trId,folded,tvmazeArtwork,traktArtwork} from './src/catalog.mjs';
 import {authorize,enabled,openSession,fromTrakt,redirectUri} from './src/trakt-web.mjs';
+import {previewClientId} from './src/trakt-public-config.mjs';
 import {supportsDeviceTrakt,restoreDeviceTrakt,connectDeviceTrakt} from './src/TraktDevice';
 import {sameTitle,watchCount,watchTimestamp,parseWatched,constructSyncState,resolveTitle,resolveEpisode,assertWrite} from './src/trakt-sync.mjs';
 import {addHistoryPage,combineWatches,recentMediaWatches,tvWatchTotal,tvWatchMinutes,localTvWatchMinutes,formatWatchTime} from './src/history.mjs';
@@ -477,8 +478,9 @@ function TrakyApp(){
  const allMovieReleases=useReleaseCalendar('all',wantsAll&&calendarMedia!=='TV',null,calendarRetry,true);
  useEffect(()=>{if(calendarOpen)setCalendarLimit(40);},[calendarOpen,calendarView,calendarRetry]);
  const web=Platform.OS==='web'?globalThis.window:null;
+ const webAuthId=process.env.EXPO_PUBLIC_TRAKT_CLIENT_ID||previewClientId;
  const signingNative=supportsDeviceTrakt&&!!trId;
- const canConnect=signingNative||enabled(web,trId);
+ const canConnect=signingNative||enabled(web,webAuthId);
  const [authBusy,setAuthBusy]=useState(false),[sessionRestored,setSessionRestored]=useState(false);
  const startupReady=startupContentReady(ready,sessionRestored);
  const inFrame=!!web&&web.self!==web.top;
@@ -581,7 +583,7 @@ function TrakyApp(){
    let active=true;
    setSessionRestored(false);
    if(signingNative){authLock.current=true;setAuthBusy(true);}
-   (signingNative?restoreDeviceTrakt(trId):openSession(web,trId)).then(session=>{
+   (signingNative?restoreDeviceTrakt(trId):openSession(web,webAuthId)).then(session=>{
     if(!active)return;
     if(session)acceptTrakt(session);
     else if(mobileTabScreens(Platform.OS))void clearEpisodeAlerts().catch(()=>setNotice('Could not clear scheduled episode alerts.'));
@@ -591,7 +593,7 @@ function TrakyApp(){
  const connectTrakt=async()=>{
    if(authLock.current)return;
    authLock.current=true;setAuthBusy(true);setTraktMessage('');
-   try{if(signingNative)acceptTrakt(await connectDeviceTrakt(trId));else await authorize(web,trId);}
+   try{if(signingNative)acceptTrakt(await connectDeviceTrakt(trId));else await authorize(web,webAuthId);}
    catch(e){setTraktMessage(authMessage(e));}
    finally{authLock.current=false;setAuthBusy(false);}
  };

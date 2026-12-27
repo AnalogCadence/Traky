@@ -3,9 +3,10 @@ import * as Crypto from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
 import {androidDeviceRedirect,createDeviceTrakt,deviceRedirect,iosDeviceRedirect} from './trakt-device-core.mjs';
+import {productionClientId} from './trakt-public-config.mjs';
 
 // Trakt Client IDs are public. Keep the previous sessions separate so they are not erased.
-const productionClient="S6ufD474C0AZpuSSO8W3k5WX8EXU5yjbJCxYzJIUryA";
+const productionClient=productionClientId;
 const useAndroidProduction=Platform.OS==='android';
 const useIosProduction=Platform.OS==='ios';
 const useProduction=useAndroidProduction||useIosProduction;
