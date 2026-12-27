@@ -23,6 +23,21 @@ test('refuses to update malformed index.html or invalid sizes',()=>{
  assert.throws(()=>updateIndexHtml(sampleHtml,'invalid',1000),/Invalid release version/);
 });
 
+test('updates both Android and iOS links when iosBytes is provided and preserves Android-only mode',()=>{
+ const dual=`${sampleHtml}
+<a href="https://github.com/AnalogCadence/Traky/releases/download/v1.0.6/Traky-1.0.6-unsigned.ipa">iOS</a>
+<span id="ios-size-label">10.7 MB</span>
+<a href="https://github.com/AnalogCadence/Traky/releases/download/v1.0.6/Traky-1.0.6-unsigned.ipa">Get IPA</a>`;
+ const androidOnly=updateIndexHtml(dual,'1.0.7',84834625);
+ assert.match(androidOnly,/v1\.0\.7-android\/Traky-1\.0\.7-Android\.apk/);
+ assert.match(androidOnly,/v1\.0\.6\/Traky-1\.0\.6-unsigned\.ipa/);
+ assert.match(androidOnly,/<span id="ios-size-label">10\.7 MB<\/span>/);
+ const both=updateIndexHtml(dual,'1.0.7',84834625,11534336);
+ assert.equal((both.match(/v1\.0\.7\/Traky-1\.0\.7-unsigned\.ipa/g)||[]).length,2);
+ assert.match(both,/<span id="ios-size-label">11\.0 MB<\/span>/);
+ assert.doesNotMatch(both,/v1\.0\.6/);
+});
+
 test('updates only the home URL lastmod in sitemap.xml',()=>{
  const xml='<urlset><url><loc>https://gettraky.com/</loc><lastmod>2026-12-26</lastmod></url><url><loc>https://gettraky.com/privacy</loc><lastmod>2026-12-26</lastmod></url></urlset>';
  const next=updateSitemapXml(xml,'2026-12-27');

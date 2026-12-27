@@ -29,7 +29,7 @@ export function formatApkSizeMb(bytes){
  return (bytes/1048576).toFixed(1)+' MB';
 }
 
-export function updateIndexHtml(html,version,apkBytes){
+export function updateIndexHtml(html,version,apkBytes,iosBytes=null){
  if(!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(version))throw new Error('Invalid release version.');
  const url=`https://github.com/${REPO}/releases/download/v${version}-android/Traky-${version}-Android.apk`;
  const label=`v${version} · ${formatApkSizeMb(apkBytes)}`;
@@ -38,7 +38,16 @@ export function updateIndexHtml(html,version,apkBytes){
  const urlMatches=html.match(urlPattern)||[];
  if(urlMatches.length<2)throw new Error(`Expected at least 2 APK download links in index.html, found ${urlMatches.length}.`);
  if(!labelPattern.test(html))throw new Error('Could not find version-label span in index.html.');
- return html.replace(urlPattern,url).replace(labelPattern,`$1${label}$2`);
+ let next=html.replace(urlPattern,url).replace(labelPattern,`$1${label}$2`);
+ if(iosBytes!==null){
+  const iosUrl=`https://github.com/${REPO}/releases/download/v${version}/Traky-${version}-unsigned.ipa`;
+  const iosSize=formatApkSizeMb(iosBytes);
+  const iosUrlPattern=new RegExp(`https://github\\.com/${REPO}/releases/download/v\\d+\\.\\d+\\.\\d+/Traky-\\d+\\.\\d+\\.\\d+-unsigned\\.ipa`,'g');
+  const iosLabelPattern=/(<span id="ios-size-label">)[\d.]+ MB(<\/span>)/;
+  if(iosUrlPattern.test(next))next=next.replace(iosUrlPattern,iosUrl);
+  if(iosLabelPattern.test(next))next=next.replace(iosLabelPattern,`$1${iosSize}$2`);
+ }
+ return next;
 }
 
 export function updateSitemapXml(xml,day){
