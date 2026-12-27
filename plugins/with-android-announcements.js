@@ -1,5 +1,6 @@
 const {AndroidConfig,withAndroidManifest}=require('expo/config-plugins');
-// Disable automatic FCM registration and keep optional analytics off until consent.
+// Disable automatic FCM registration and keep analytics off in the manifest until
+// TrakyInstallAnalytics initializes after load (respecting any saved opt-out).
 module.exports=config=>withAndroidManifest(config,mod=>{
  const application=AndroidConfig.Manifest.getMainApplicationOrThrow(mod.modResults);
  for(const [key,value] of Object.entries({

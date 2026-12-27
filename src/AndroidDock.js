@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {AccessibilityInfo,Animated,Image,Pressable,StyleSheet,Text,View} from 'react-native';
+import {Animated,Image,Pressable,StyleSheet,Text,View} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import {tabLabel} from './tab-layout.mjs';
 import {menuLabel} from './menu-style.mjs';
@@ -15,6 +15,7 @@ const images={
 export default function AndroidDock({tabs,selected,onSelect,onSearch,searchActive,mode,reduceMotion=false}){
  const p=palettes[mode]??palettes.dark,light=mode==='light';
  const bg=light?['#fffffff4','#e9e9e9e8']:mode==='black'?['#191919e8','#111111e8']:['#373737e8','#252525e8'];
+ const activeFill=light?'#00000013':'#00000066';
  const iconColor=active=>active?p.tabActive:p.tabInactive;
  const itemWidth=useRef(0),[groupWidth,setGroupWidth]=useState(0);
  itemWidth.current=Math.max(0,(groupWidth-8-2*StyleSheet.hairlineWidth)/tabs.length);
@@ -30,7 +31,7 @@ export default function AndroidDock({tabs,selected,onSelect,onSearch,searchActiv
  },[idx,reduceMotion,pulse,slide]);
  return <View style={s.wrap}><View style={s.row}>
   <LinearGradient colors={bg} onLayout={e=>setGroupWidth(e.nativeEvent.layout.width)} style={[s.group,s.surface,{borderColor:p.edge}]}>
-   {idx>=0&&itemWidth.current>0&&<Animated.View pointerEvents="none" style={[s.highlight,{width:itemWidth.current,backgroundColor:light?'#00000013':'#00000066',transform:[{translateX:Animated.multiply(slide,itemWidth.current)}]}]}/>}
+   {idx>=0&&itemWidth.current>0&&<Animated.View pointerEvents="none" style={[s.highlight,{width:itemWidth.current,backgroundColor:activeFill,transform:[{translateX:Animated.multiply(slide,itemWidth.current)}]}]}/>}
    {tabs.map(([name])=>{
     const active=selected===name,label=tabLabel('android',name);
     return <Pressable key={name} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{selected:active}} onPress={()=>onSelect(name)} style={({pressed})=>[s.tab,pressed&&s.pressed]}>
@@ -40,7 +41,10 @@ export default function AndroidDock({tabs,selected,onSelect,onSearch,searchActiv
    })}
   </LinearGradient>
   <Pressable accessibilityRole="tab" accessibilityLabel="Search" accessibilityState={{selected:searchActive}} onPress={onSearch} style={({pressed})=>[pressed&&s.pressed]}>
-   <LinearGradient colors={bg} style={[s.search,s.surface,{borderColor:p.edge},searchActive&&{backgroundColor:p.selection}]}><Image accessible={false} source={images.Search} style={[s.searchIcon,{tintColor:iconColor(searchActive)}]}/></LinearGradient>
+   <LinearGradient colors={bg} style={[s.search,s.surface,{borderColor:p.edge}]}>
+    {searchActive&&<View pointerEvents="none" style={[StyleSheet.absoluteFill,{backgroundColor:activeFill}]}/>}
+    <Image accessible={false} source={images.Search} style={[s.searchIcon,{tintColor:iconColor(searchActive)}]}/>
+   </LinearGradient>
   </Pressable>
  </View></View>;
 }

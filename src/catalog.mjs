@@ -35,7 +35,7 @@ const toShow=m=>({key:`tv:${m.id}`,id:m.id,kind:'show',title:m.name,year:Number(
 const toTrakt=(m,kind)=>({key:`trakt:${kind}:${m.ids.trakt}`,kind,title:m.title,year:m.year,ids:m.ids,runtime:m.runtime,released:m.released,poster:artworkUrl(m.images),summary:plain(m.overview),genre:m.genres?.[0],genres:m.genres??[],colors:palette[m.ids.trakt%palette.length],url:`https://trakt.tv/${kind==='movie'?'movies':'shows'}/${m.ids.slug||m.ids.trakt}`});
 export const folded=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 export function matchLocal(q,items=featured) { const term=folded(q.trim());return items.filter(x=>folded(x.title).includes(term));}
-export function merge(items) {const keys=new Set();return items.filter(x=>{const key=`${x.kind}|${folded(x.title)}|${x.year}`;if(keys.has(key))return false;keys.add(key);return true;});}
+export function merge(items) {const keys=new Set();return items.filter(x=>{const key=`${x.kind}|${folded(x.title)}|${x.year||''}`;if(keys.has(key))return false;keys.add(key);return true;});}
 export async function searchRemote(q,signal,{seriesOnly=false}={}) {
  const p=[tv('/search/shows?q='+encodeURIComponent(q),signal).then(d=>d.filter(x=>x.show?.id).map(x=>toShow(x.show)))];
  if(trId)p.push(trakt('/search/'+(seriesOnly?'show':'movie,show')+'?query='+encodeURIComponent(q)+'&limit=18&extended=full,images',signal).then(d=>d.flatMap(x=>x.movie?[toTrakt(x.movie,'movie')]:x.show?[toTrakt(x.show,'show')]:[])));
@@ -86,7 +86,7 @@ export async function fetchEpisodes(item,signal) {
  return item.starter??[];
 }
 export async function fetchMovieDetails(item,signal){
- if(item.ids?.trakt)return toTrakt(await trakt('/movies/'+item.ids.trakt+'?extended=full,images',signal),'movie');
+ if(item.ids?.trakt){const m=await trakt('/movies/'+item.ids.trakt+'?extended=full,images',signal);return m?.ids?.trakt?toTrakt(m,'movie'):null;}
  const rows=await trakt('/search/movie?query='+encodeURIComponent(item.title)+'&limit=20&extended=full,images',signal);
  const exact=rows.map(r=>r.movie).filter(m=>m?.ids?.trakt&&folded(m.title)===folded(item.title)&&Number(m.year)===Number(item.year));
  return exact.length===1?toTrakt(exact[0],'movie'):null;

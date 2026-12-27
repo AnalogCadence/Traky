@@ -24,8 +24,10 @@ export default function TabShell(props){
  },[hide,motion,translation]);
  const handleScroll=({nativeEvent:{contentOffset,contentSize,layoutMeasurement}})=>{
   if(reader||searchFocused)return;
-  const state=dockAfterScroll(scroll.current,contentOffset.y,Math.max(0,contentSize.height-layoutMeasurement.height));
-  setHidden(state.hidden);scroll.current=state;
+  const prior=scroll.current;
+  const state=dockAfterScroll(prior,contentOffset.y,Math.max(0,contentSize.height-layoutMeasurement.height));
+  scroll.current=state;
+  if(prior.hidden!==state.hidden)setHidden(state.hidden);
  };
  return <View style={s.frame}>
   {renderContent(height+12,handleScroll)}

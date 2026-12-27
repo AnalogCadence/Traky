@@ -6,6 +6,7 @@ on:
     paths:
       - app.json
       - app.config.js
+      - modules/**
       - plugins/**
       - .github/workflows/android-ci.yml
       - App.js

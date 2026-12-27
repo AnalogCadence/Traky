@@ -3,9 +3,10 @@ export const episodeAlertLimit = 48;
 
 export function planEpisodeAlerts(rows, pending, now = Date.now()) {
  const desired = new Map();
- for (const row of [...rows].sort((a,b) => a.at-b.at)) {
+ const eligible=rows.filter(({key,at,item,episode})=>key&&item?.title&&episode&&episode.season>=1&&Number.isFinite(at)&&at>now)
+  .sort((a,b)=>a.at-b.at);
+ for (const row of eligible) {
   const {key, at, item, episode} = row;
-  if (!key || !item?.title || !episode || episode.season < 1 || !Number.isFinite(at) || at <= now) continue;
   const id = episodeAlertPrefix + key;
   if (desired.has(id)) continue;
   const title = item.title;

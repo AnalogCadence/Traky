@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - app.json
+      - app.config.js
+      - plugins/**
       - App.js
       - src/**
       - assets/**

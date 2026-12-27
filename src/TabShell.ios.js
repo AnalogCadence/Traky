@@ -124,7 +124,7 @@ function GlassTabs({contentKey,renderContent,tabs,selected,onSelect,paper,mode,s
     })}
    </Shell>
    <Shell {...glassProps} style={[styles.searchOrb,surfaceStyle]}>
-    <Pressable accessibilityRole="button" accessibilityLabel="Search TV shows"
+    <Pressable accessibilityRole="tab" accessibilityLabel="Search"
      accessibilityState={{selected:!!searchActive}} onPress={onSearch}
      style={({pressed})=>[styles.searchAction,searchActive&&{backgroundColor:activeFill},pressed&&styles.pressed]}>
      <Animated.View accessibilityElementsHidden style={[styles.searchIcon,searchActive&&iconMotion]}>
@@ -145,7 +145,6 @@ const styles=StyleSheet.create({
  dock:{flex:1,minWidth:0,borderRadius:32,padding:4,minHeight:62,flexDirection:'row',alignItems:'stretch'},
  selection:{position:'absolute',left:4,top:4,bottom:4,borderRadius:30,borderWidth:StyleSheet.hairlineWidth},
  glassEdge:{borderWidth:StyleSheet.hairlineWidth,borderColor:'rgba(230, 230, 230, 0.28)'},
- fallbackGlass:{backgroundColor:'rgba(39, 39, 39, 0.96)'},
  searchOrb:{width:62,height:62,borderRadius:31,padding:4},
  searchAction:{flex:1,borderRadius:27,alignItems:'center',justifyContent:'center'},
  searchIcon:{width:30,height:32},

@@ -32,3 +32,15 @@ test('refresh keeps matching alerts, replaces changed air times, and removes unt
 test('turning off alerts cancels only Traky episode reminders',()=>{
  assert.deepEqual(planEpisodeAlerts([], [pending(prefix+'1',now+1000),pending('other',now+2000)], now),{cancel:[prefix+'1'],schedule:[]});
 });
+
+test('date-only rows without finite timestamps do not disturb ordering before cap',()=>{
+ const mixed=[
+  ...Array.from({length:episodeAlertLimit},(_,i)=>row('later-'+i,now+100000+i*1000)),
+  row('tba-null',null),
+  row('tba-undef',undefined),
+  row('soonest',now+500),
+ ];
+ const result=planEpisodeAlerts(mixed,[],now);
+ assert.equal(result.schedule.length,episodeAlertLimit);
+ assert.equal(result.schedule[0].id,prefix+'soonest');
+});

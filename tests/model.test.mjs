@@ -30,6 +30,7 @@ test('saved rating, spoilers, custom lists and local check-in',()=>{
 });
 test('local search is accent-insensitive and search data can deduplicate',()=>{
  assert.equal(matchLocal('shogun')[0].title,'Shōgun');assert.equal(merge([movie,movie]).length,1);
+ assert.equal(merge([{kind:'show',title:'No Year',year:null},{kind:'show',title:'No Year',year:undefined}]).length,1);
 });
 test('Trakt adapter generates correct history and rejects unmapped IDs',async()=>{
  const calls=[];const a=makeTraktSession(async (p,o)=>calls.push([p,o]));

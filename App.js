@@ -103,7 +103,7 @@ function useReducedMotion(){
  return reduced;
 }
 function MediaSegment({values=['TV SHOWS','MOVIES'],selected,onSelect}){
- const {s,p}=useTheme(),[width,setWidth]=useState(0),reduceMotion=useReducedMotion();
+ const {s,p,mode}=useTheme(),[width,setWidth]=useState(0),reduceMotion=useReducedMotion();
  const index=segmentIndex(values,selected),geometry=segmentGeometry(width,values.length);
  const slide=useRef(new Animated.Value(index)).current,previous=useRef(index);
  useEffect(()=>{
@@ -114,7 +114,7 @@ function MediaSegment({values=['TV SHOWS','MOVIES'],selected,onSelect}){
  },[index,reduceMotion,geometry.width,slide]);
  return <View style={s.mediaSegment} accessibilityRole="tablist" onLayout={e=>setWidth(e.nativeEvent.layout.width)}>
   {geometry.width>0&&<Animated.View pointerEvents="none" accessible={false} style={[s.mediaSegmentHighlight,{width:geometry.width,backgroundColor:p.selection,transform:[{translateX:Animated.multiply(slide,geometry.step)}]}]}/>}
-  {values.map(value=><Pressable key={value} accessibilityRole="tab" accessibilityState={{selected:selected===value}} accessibilityLabel={value} onPress={()=>onSelect(value)} style={[s.mediaSegmentItem,!geometry.width&&selected===value&&{backgroundColor:p.selection}]}><Txt numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.8} style={[s.mediaSegmentText,selected===value&&{color:p.accent}]}>{value}</Txt></Pressable>)}
+  {values.map(value=><Pressable key={value} accessibilityRole="tab" accessibilityState={{selected:selected===value}} accessibilityLabel={value} onPress={()=>onSelect(value)} style={[s.mediaSegmentItem,!geometry.width&&selected===value&&{backgroundColor:p.selection}]}><Txt numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.8} style={[s.mediaSegmentText,selected===value&&{color:mode==='light'?p.onSelection:p.accent}]}>{value}</Txt></Pressable>)}
  </View>;
 }
 function MediaTransition({selected,children}){
@@ -1035,10 +1035,10 @@ function TrakyApp(){
    </SettingsSection>
    {mobileTabScreens(Platform.OS)&&<SettingsSection title="NOTIFICATIONS">
     <View style={s.settingsCard}>
-     <SettingsRow icon="bell" label="NEW EPISODE ALERTS" description={traktSession?'At scheduled airtime':'Connect Trakt to enable alerts'} trailing={<Switch accessibilityLabel="New episode alerts" value={episodeAlerts.enabled} onValueChange={episodeAlerts.change} disabled={!episodeAlerts.ready||(!traktSession&&!episodeAlerts.enabled)} trackColor={{false:p.switchOff,true:accent}} ios_backgroundColor={p.switchOff}/>}/>
+     <SettingsRow icon="bell" label="NEW EPISODE ALERTS" description={traktSession?'At scheduled airtime':'Connect Trakt to enable alerts'} trailing={<Switch accessibilityLabel="New episode alerts" value={episodeAlerts.enabled} onValueChange={episodeAlerts.change} disabled={!episodeAlerts.ready||(!traktSession&&!episodeAlerts.enabled)} trackColor={{false:p.switchOff,true:accent}} thumbColor={mode!=='light'?p.onAccent:undefined} ios_backgroundColor={p.switchOff}/>}/>
      {episodeAlerts.blocked&&<Btn text="Open device settings" style={s.settingsConnect} onPress={episodeAlerts.openSettings}/>}
      {announcements.available&&<>
-      <SettingsRow divider icon="bell" label="TRAKY ANNOUNCEMENTS" description={announcements.pending?(announcements.enabled?'Enabling when connected…':'Disabling when connected…'):'App updates and service announcements'} trailing={<Switch accessibilityLabel="Traky announcements" value={announcements.enabled} onValueChange={announcements.change} disabled={!announcements.ready} trackColor={{false:p.switchOff,true:accent}} ios_backgroundColor={p.switchOff}/>}/>
+      <SettingsRow divider icon="bell" label="TRAKY ANNOUNCEMENTS" description={announcements.pending?(announcements.enabled?'Enabling when connected…':'Disabling when connected…'):'App updates and service announcements'} trailing={<Switch accessibilityLabel="Traky announcements" value={announcements.enabled} onValueChange={announcements.change} disabled={!announcements.ready} trackColor={{false:p.switchOff,true:accent}} thumbColor={mode!=='light'?p.onAccent:undefined} ios_backgroundColor={p.switchOff}/>}/>
       {announcements.failed&&<Btn text="Retry announcements" style={s.settingsConnect} onPress={announcements.retry}/>}
       {(announcements.blocked||announcements.pending&&!announcements.enabled)&&<Btn text="Notification settings" style={s.settingsConnect} onPress={announcements.openSettings}/>}
      </>}
@@ -1047,7 +1047,7 @@ function TrakyApp(){
    </SettingsSection>}
    {usageAnalytics.available&&<SettingsSection title="PRIVACY">
     <View style={s.settingsCard}>
-     <SettingsRow icon="info" label="USAGE ANALYTICS" description="Optional installation and active-use statistics" trailing={<Switch accessibilityLabel="Share usage analytics" value={usageAnalytics.enabled} onValueChange={usageAnalytics.change} disabled={!usageAnalytics.ready} trackColor={{false:p.switchOff,true:accent}} ios_backgroundColor={p.switchOff}/>}/>
+     <SettingsRow icon="info" label="USAGE ANALYTICS" description="Optional installation and active-use statistics" trailing={<Switch accessibilityLabel="Share usage analytics" value={usageAnalytics.enabled} onValueChange={usageAnalytics.change} disabled={!usageAnalytics.ready} trackColor={{false:p.switchOff,true:accent}} thumbColor={mode!=='light'?p.onAccent:undefined} ios_backgroundColor={p.switchOff}/>}/>
      <SettingsRow divider icon="info" label="PRIVACY NOTICE" onPress={()=>Linking.openURL('https://gettraky.com/privacy')}/>
     </View>
     <Meta>Trakt account details and watch history are never included.</Meta>
@@ -1159,7 +1159,7 @@ function TrakyApp(){
    case 'watchlist':return save(detail);
    case 'list':return setSheet({mode:'pickList',item:detail});
    case 'log':
-    if((!episode&&!isMovie(detail))||episodeNotReleased||(detail.released&&detail.released>today()))return;
+    if((!episode&&!isMovie(detail))||episodeNotReleased||(!episode&&detail.released&&detail.released>today()))return;
     setWatchedDay(today());return setSheet({mode:'log',item:detail,ep:episode});
    case 'checkIn':
     if(!episode||episodeNotReleased)return;
@@ -1248,7 +1248,7 @@ function TrakyApp(){
    </Modal>
  </LinearGradient></Theme.Provider>;
 }
-const HeadText=({title})=><Txt style={{fontSize:29,fontWeight:'850',color:'#fff',letterSpacing:-.8}}>{title}</Txt>;
+const HeadText=({title})=><Txt style={{fontSize:29,fontWeight:'850',letterSpacing:-.8}}>{title}</Txt>;
 function makeStyles(p){
 const {ink,dim,paper,card,accent,forest,line}=p;
 return StyleSheet.create({

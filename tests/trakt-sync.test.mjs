@@ -39,3 +39,10 @@ test('outbound endpoints edit the intended items, not the rest of the account',a
   ['/sync/ratings',{episodes:[{ids:{trakt:7},rating:8}]}],['/sync/ratings/remove',{seasons:[{ids:{trakt:3}}]}],['/sync/history/remove',{ids:[100]}],
  ]);
 });
+test('episodeHistory requests artwork metadata and season safely handles encoding and invalid responses',async()=>{
+ const paths=[],s=makeTraktSession(async path=>{paths.push(path);return {};});
+ await s.episodeHistory(1,'2026-12-27T00:00:00Z');
+ assert.match(paths[0],/extended=full,images/);
+ assert.equal(await s.season('show/slug',1),null);
+ assert.equal(paths[1],'/shows/show%2Fslug/seasons?extended=full');
+});
