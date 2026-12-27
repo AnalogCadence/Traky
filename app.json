@@ -29,7 +29,7 @@
       ],
       "./plugins/with-android-announcements.js"
     ],
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "platforms": [
@@ -41,13 +41,13 @@
     "ios": {
       "userInterfaceStyle": "automatic",
       "supportsTablet": true,
-      "buildNumber": "52",
+      "buildNumber": "53",
       "bundleIdentifier": "app.cueboard.preview",
       "icon": "./assets/traky-ios-icon.png"
     },
     "android": {
       "package": "app.cueboard.preview",
-      "versionCode": 51,
+      "versionCode": 52,
       "icon": "./assets/traky-ios-icon.png",
       "intentFilters": [
         {

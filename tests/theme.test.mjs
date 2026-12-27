@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mintAccent,palettes,themeMode,systemColorScheme,themeChoices} from '../src/theme.mjs';
+import {mintAccent,palettes,themeMode,systemColorScheme,statusBarStyle,themeChoices} from '../src/theme.mjs';
 
 function luminance(hex){
  return hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255)
@@ -50,4 +50,13 @@ test('dark controls retain mint; active tabs are neutral in all themes',()=>{
  assert.equal(palettes.light.tabActive,palettes.light.ink);
  assert.equal(palettes.black.tabActive,palettes.black.ink);
  assert.equal(palettes.black.accent,mintAccent);
+});
+
+test('status bar icons match surface brightness on main screen and overlays',()=>{
+ assert.equal(statusBarStyle('light',false),'light-content');
+ assert.equal(statusBarStyle('dark',false),'light-content');
+ assert.equal(statusBarStyle('black',false),'light-content');
+ assert.equal(statusBarStyle('light',true),'dark-content');
+ assert.equal(statusBarStyle('dark',true),'light-content');
+ assert.equal(statusBarStyle('black',true),'light-content');
 });

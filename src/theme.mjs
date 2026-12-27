@@ -3,6 +3,7 @@ export const mintAccent='#8FE8BB';
 // A new install uses charcoal; retain an explicitly saved light preference.
 export const themeMode=value=>value==='light'||value==='black'?value:'dark';
 export const systemColorScheme=mode=>mode==='light'?'light':'dark';
+export const statusBarStyle=(mode,overlayOpen=false)=>overlayOpen&&mode==='light'?'dark-content':'light-content';
 export const themeChoices=[{value:'light',label:'White'},{value:'dark',label:'Dark Grey'},{value:'black',label:'Pitch Black'}];
 
 export const palettes={

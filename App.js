@@ -1,6 +1,6 @@
 import appConfig from './app.json';
 import React,{createContext,useCallback,useContext,useEffect,useMemo,useRef,useState} from 'react';
-import {AccessibilityInfo,Alert,Animated,AppState,Appearance,Easing,Image,Keyboard,Linking,Modal,Platform,Pressable,RefreshControl,SafeAreaView,ScrollView,Share,StatusBar,StyleSheet,Switch,Text,TextInput as RNTextInput,View,useWindowDimensions} from 'react-native';
+import {AccessibilityInfo,Alert,Animated,AppState,Appearance,BackHandler,Easing,Image,Keyboard,Linking,Modal,Platform,Pressable,RefreshControl,SafeAreaView,ScrollView,Share,StatusBar,StyleSheet,Switch,Text,TextInput as RNTextInput,View,useWindowDimensions} from 'react-native';
 import {SafeAreaProvider,SafeAreaView as PlatformInsets,initialWindowMetrics} from 'react-native-safe-area-context';
 import Storage from '@react-native-async-storage/async-storage';
 import {LinearGradient} from 'expo-linear-gradient';
@@ -30,7 +30,7 @@ import {profileDisplayKey,profileDisplayEnabled,readProfileDetails} from './src/
 import {statsWindow,summarizeViewing,viewingSeries,accountViewing,statsLog,rankedTraktShows,historyRowId,watchedShowRowId,collectViewingPages} from './src/viewing-stats.mjs';
 import {isMovie,isTrackable,movieCaption,movieCalendarPath,readMovieCalendar,movieWatchlist,movieTotals} from './src/movies.mjs';
 import {segmentGeometry,segmentIndex,segmentGap,segmentInset,segmentBorder} from './src/media-transition.mjs';
-import {mintAccent,palettes,themeMode,themeStorageKey,themeChoices,systemColorScheme} from './src/theme.mjs';
+import {mintAccent,palettes,themeMode,themeStorageKey,themeChoices,systemColorScheme,statusBarStyle} from './src/theme.mjs';
 const Theme=createContext(null);
 const useTheme=()=>useContext(Theme);
 const STORAGE='cueboard.v1';
@@ -1134,6 +1134,12 @@ function TrakyApp(){
  }
  const openReview=(m,e)=>{const r=state.reviews[epKey(m,e)];setReview(r?.text||'');setSpoiler(r?.spoiler||false);setReveal(false);setSheet({mode:'review',item:m,ep:e});};
  const overlay=startupReady?(sheet||detail):null;
+ const closeOverlay=useCallback(()=>{if(sheet){if(sheet.mode==='showPreferences')setSheet({mode:'settings'});else setSheet(null);}else if(episode)setEpisode(null);else setDetail(null);},[sheet,episode]);
+ useEffect(()=>{
+  if(Platform.OS!=='android'||!overlay)return;
+  const sub=BackHandler.addEventListener('hardwareBackPress',()=>{closeOverlay();return true;});
+  return()=>sub.remove();
+ },[overlay,closeOverlay]);
  const useDetailMenu=Platform.OS==='ios'&&!!detail&&!episode&&!sheet;
  const detailPreference=detail&&!episode&&!sheet?showPreference(scopedShowPreferences,detail):null;
  const groups=(useDetailMenu||!!detail&&!!episode&&!sheet)?detailMenuGroups({episode:!!episode,notReleased:episodeNotReleased,
@@ -1176,40 +1182,13 @@ function TrakyApp(){
    case 'hide':return preferenceAction('hidden');
   }
  };
- return <Theme.Provider value={theme}><LinearGradient colors={p.header} style={s.root}>
-   <StatusBar barStyle="light-content" translucent={false} backgroundColor={p.header[0]}/>
-   <ScreenInsets style={s.root} letTabBarHandleBottom>
-    <View style={[s.frame,frameSize]}>
-     <View style={s.header}>
-      {iosButtons&&!searchOpen?<Txt accessibilityRole="header" style={s.tabHeaderTitle}>{menuLabel(tabLabel(Platform.OS,tab))}</Txt>:(
-      <View style={s.searchBox}><Txt style={{fontSize:25,color:p.headerText,lineHeight:30}}>⌕</Txt><TextInput ref={searchInput} autoFocus={iosButtons&&searchOpen} onFocus={()=>setSearchFocused(true)} onBlur={()=>setSearchFocused(false)} accessibilityLabel="Search TV shows and movies" value={query} onChangeText={setQuery} placeholder={compactHome?"Search":"Search TV shows & movies"} placeholderTextColor={p.headerPlaceholder} style={s.search} returnKeyType="search" autoCorrect={false} autoCapitalize="none"/>{!!q&&<Pressable style={iosButtons?s.iosHeaderButton:null} accessibilityRole="button" accessibilityLabel="Clear search" onPress={()=>setQuery('')}><Txt style={{color:'#fff',fontSize:23}}>×</Txt></Pressable>}{iosButtons&&<Pressable hitSlop={8} style={s.searchCancel} accessibilityRole="button" accessibilityLabel="Cancel search" onPress={closeSearch}><Txt style={s.searchCancelText}>CANCEL</Txt></Pressable>}</View>
-      )}
-      {profileHeader&&<Btn text="Settings" style={[s.outlinedTile,s.profileSettings]} onPress={()=>setSheet({mode:'settings'})}/>}
-      {!compactHome&&<Pressable style={s.round} accessibilityRole="button" accessibilityLabel="Settings" onPress={()=>setSheet({mode:'settings'})}><Txt style={s.whiteIcon}>⚙</Txt></Pressable>}
-     </View>
-     <View style={s.surface}>
-      <TabShell tabs={tabs} selected={searchPageActive?null:tab} onSelect={go} paper={paper} accent={accent} mode={mode} contentKey={searchPageActive?'search':tab}
-       searchFocused={searchFocused} searchActive={searchFocused||searchPageActive} onSearch={openSearch}
-       renderContent={(bottom=0,onScroll)=><ScrollView key={searchPageActive?'search':tab} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
-         onScroll={onScroll} scrollEventThrottle={onScroll?16:undefined}
-         alwaysBounceVertical={Platform.OS==='ios'} refreshControl={!startupReady||sheet?.mode==='calendar'?undefined:refreshControl}
-         style={s.root} contentContainerStyle={[s.contents,tablet&&s.tabletContents,profileHeader&&s.profileContents,bottom>0&&{paddingBottom:bottom}]}>
-          {startupReady&&storageWarning&&<Meta>Local storage is unavailable. New changes might not persist.</Meta>}{startupReady?body():null}
-        </ScrollView>}
-       dock={
-       <View style={s.dock}><View style={[s.dockItems,tablet&&s.tabletDock]}>{tabs.map(([name,icon])=><Pressable accessibilityRole="tab" accessibilityLabel={tabLabel(Platform.OS,name)} accessibilityState={{selected:!searchPageActive&&tab===name}} onPress={()=>go(name)} key={name} style={s.tab}>
-        {icon==='play'&&Platform.OS!=='ios'?<View style={[s.triangle,{borderLeftColor:!searchPageActive&&tab===name?p.tabActive:p.tabInactive,marginVertical:4}]}/>:<Txt style={[s.tabIcon,!searchPageActive&&tab===name&&s.active]}>{icon==='play'?'▣':icon}</Txt>}<Meta style={!searchPageActive&&tab===name?s.active:null}>{menuLabel(tabLabel(Platform.OS,name))}</Meta>
-       </Pressable>)}{iosButtons&&<Pressable accessibilityRole="tab" accessibilityLabel="Search" accessibilityState={{selected:searchPageActive}} onPress={openSearch} style={s.tab}><Txt style={[s.tabIcon,searchPageActive&&s.active]}>⌕</Txt><Meta style={searchPageActive&&s.active}>SEARCH</Meta></Pressable>}</View></View>
-      }/>
-     </View>
-    </View>
-   </ScreenInsets>
-   {watchUndo&&!overlay?<View style={[s.toast,s.undoToast]}><Txt style={{color:'#fff'}}>Marked watched</Txt><Pressable disabled={syncBusy} accessibilityRole="button" accessibilityLabel="Undo mark as watched" onPress={undoWatch} hitSlop={10}><Txt style={{color:accent,fontWeight:'750'}}>UNDO</Txt></Pressable></View>:!!notice&&!overlay&&<View accessibilityRole="alert" style={s.toast}><Txt style={{color:'#fff'}}>{notice}</Txt></View>}
-   <Modal visible={!!overlay} presentationStyle="fullScreen" statusBarTranslucent={Platform.OS==='android'} navigationBarTranslucent={Platform.OS==='android'} animationType="fade" onRequestClose={()=>{if(sheet){if(sheet.mode==='showPreferences')setSheet({mode:'settings'});else setSheet(null);}else if(episode)setEpisode(null);else setDetail(null);}}>
-    <ModalInsets style={s.modal}><View style={[s.frame,width>760&&{maxWidth:700}]}>{sheet?.mode==='settings'?<View style={s.settingsHeader}>
+ const barStyle=statusBarStyle(mode,!!overlay);
+ const OverlayShell=Platform.OS==='android'?ScreenInsets:ModalInsets;
+ const hideMainFromA11y=Platform.OS==='android'&&!!overlay;
+ const overlayContent=<OverlayShell style={s.modal}><View style={[s.frame,width>760&&{maxWidth:700}]}>{sheet?.mode==='settings'?<View style={s.settingsHeader}>
      <Txt accessibilityRole="header" style={s.settingsTitle}>SETTINGS</Txt><Pressable accessibilityRole="button" accessibilityLabel="Close settings" onPress={()=>setSheet(null)} style={({pressed})=>[s.settingsClose,pressed&&s.pressed]}><Txt accessible={false} style={s.settingsCloseText}>×</Txt></Pressable>
     </View>:<View style={[s.space,s.modalBar]}>
-     <Btn text="‹  Back" label="Back" onPress={()=>{if(sheet){if(sheet.mode==='showPreferences')setSheet({mode:'settings'});else setSheet(null);}else if(episode)setEpisode(null);else setDetail(null);}}/>{useDetailMenu?<DetailMenu groups={groups} onAction={detailAction} accent={accent} mode={systemColorScheme(mode)}/>:!episode&&<Meta>TRAKY</Meta>}
+     <Btn text="‹  Back" label="Back" onPress={closeOverlay}/>{useDetailMenu?<DetailMenu groups={groups} onAction={detailAction} accent={accent} mode={systemColorScheme(mode)}/>:!episode&&<Meta>TRAKY</Meta>}
     </View>}
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.contents,sheet?.mode==='settings'&&s.settingsContents]} alwaysBounceVertical={sheet?.mode==='calendar'?true:undefined} refreshControl={sheet?.mode==='calendar'?refreshControl:undefined}>
      {!!sheet?renderSheet():detail&&<>
@@ -1244,8 +1223,41 @@ function TrakyApp(){
       {!useDetailMenu&&!!detail.url&&!episode&&<Btn text="View source ↗" onPress={()=>Linking.openURL(searchLink(detail))}/>}
      </>}
     </ScrollView>{!!notice&&<View accessibilityRole="alert" style={s.toast}><Txt style={{color:'#fff'}}>{notice}</Txt></View>}
-    </View></ModalInsets>
-   </Modal>
+    </View></OverlayShell>;
+ return <Theme.Provider value={theme}><LinearGradient colors={p.header} style={s.root}>
+   <StatusBar barStyle={barStyle} animated translucent={false} backgroundColor={overlay?paper:p.header[0]}/>
+   <ScreenInsets style={s.root} letTabBarHandleBottom>
+    <View style={[s.frame,frameSize]} accessibilityElementsHidden={hideMainFromA11y} importantForAccessibility={hideMainFromA11y?'no-hide-descendants':'auto'}>
+     <View style={s.header}>
+      {iosButtons&&!searchOpen?<Txt accessibilityRole="header" style={s.tabHeaderTitle}>{menuLabel(tabLabel(Platform.OS,tab))}</Txt>:(
+      <View style={s.searchBox}><Txt style={{fontSize:25,color:p.headerText,lineHeight:30}}>⌕</Txt><TextInput ref={searchInput} autoFocus={iosButtons&&searchOpen} onFocus={()=>setSearchFocused(true)} onBlur={()=>setSearchFocused(false)} accessibilityLabel="Search TV shows and movies" value={query} onChangeText={setQuery} placeholder={compactHome?"Search":"Search TV shows & movies"} placeholderTextColor={p.headerPlaceholder} style={s.search} returnKeyType="search" autoCorrect={false} autoCapitalize="none"/>{!!q&&<Pressable style={iosButtons?s.iosHeaderButton:null} accessibilityRole="button" accessibilityLabel="Clear search" onPress={()=>setQuery('')}><Txt style={{color:'#fff',fontSize:23}}>×</Txt></Pressable>}{iosButtons&&<Pressable hitSlop={8} style={s.searchCancel} accessibilityRole="button" accessibilityLabel="Cancel search" onPress={closeSearch}><Txt style={s.searchCancelText}>CANCEL</Txt></Pressable>}</View>
+      )}
+      {profileHeader&&<Btn text="Settings" style={[s.outlinedTile,s.profileSettings]} onPress={()=>setSheet({mode:'settings'})}/>}
+      {!compactHome&&<Pressable style={s.round} accessibilityRole="button" accessibilityLabel="Settings" onPress={()=>setSheet({mode:'settings'})}><Txt style={s.whiteIcon}>⚙</Txt></Pressable>}
+     </View>
+     <View style={s.surface}>
+      <TabShell tabs={tabs} selected={searchPageActive?null:tab} onSelect={go} paper={paper} accent={accent} mode={mode} contentKey={searchPageActive?'search':tab}
+       searchFocused={searchFocused} searchActive={searchFocused||searchPageActive} onSearch={openSearch}
+       renderContent={(bottom=0,onScroll)=><ScrollView key={searchPageActive?'search':tab} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
+         onScroll={onScroll} scrollEventThrottle={onScroll?16:undefined}
+         alwaysBounceVertical={Platform.OS==='ios'} refreshControl={!startupReady||sheet?.mode==='calendar'?undefined:refreshControl}
+         style={s.root} contentContainerStyle={[s.contents,tablet&&s.tabletContents,profileHeader&&s.profileContents,bottom>0&&{paddingBottom:bottom}]}>
+          {startupReady&&storageWarning&&<Meta>Local storage is unavailable. New changes might not persist.</Meta>}{startupReady?body():null}
+        </ScrollView>}
+       dock={
+       <View style={s.dock}><View style={[s.dockItems,tablet&&s.tabletDock]}>{tabs.map(([name,icon])=><Pressable accessibilityRole="tab" accessibilityLabel={tabLabel(Platform.OS,name)} accessibilityState={{selected:!searchPageActive&&tab===name}} onPress={()=>go(name)} key={name} style={s.tab}>
+        {icon==='play'&&Platform.OS!=='ios'?<View style={[s.triangle,{borderLeftColor:!searchPageActive&&tab===name?p.tabActive:p.tabInactive,marginVertical:4}]}/>:<Txt style={[s.tabIcon,!searchPageActive&&tab===name&&s.active]}>{icon==='play'?'▣':icon}</Txt>}<Meta style={!searchPageActive&&tab===name?s.active:null}>{menuLabel(tabLabel(Platform.OS,name))}</Meta>
+       </Pressable>)}{iosButtons&&<Pressable accessibilityRole="tab" accessibilityLabel="Search" accessibilityState={{selected:searchPageActive}} onPress={openSearch} style={s.tab}><Txt style={[s.tabIcon,searchPageActive&&s.active]}>⌕</Txt><Meta style={searchPageActive&&s.active}>SEARCH</Meta></Pressable>}</View></View>
+      }/>
+     </View>
+    </View>
+   </ScreenInsets>
+   {watchUndo&&!overlay?<View style={[s.toast,s.undoToast]}><Txt style={{color:'#fff'}}>Marked watched</Txt><Pressable disabled={syncBusy} accessibilityRole="button" accessibilityLabel="Undo mark as watched" onPress={undoWatch} hitSlop={10}><Txt style={{color:accent,fontWeight:'750'}}>UNDO</Txt></Pressable></View>:!!notice&&!overlay&&<View accessibilityRole="alert" style={s.toast}><Txt style={{color:'#fff'}}>{notice}</Txt></View>}
+   {Platform.OS==='android'?(!!overlay&&<View style={[StyleSheet.absoluteFill,s.modal,{zIndex:50,elevation:50}]} accessibilityViewIsModal importantForAccessibility="yes">{overlayContent}</View>):(
+    <Modal visible={!!overlay} presentationStyle="fullScreen" animationType="fade" onRequestClose={closeOverlay}>
+     {overlayContent}
+    </Modal>
+   )}
  </LinearGradient></Theme.Provider>;
 }
 const HeadText=({title})=><Txt style={{fontSize:29,fontWeight:'850',letterSpacing:-.8}}>{title}</Txt>;
