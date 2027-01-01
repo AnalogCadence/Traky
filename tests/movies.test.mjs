@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {movieCalendarPath,readMovieCalendar,movieWatchlist,movieTotals,movieCaption} from '../src/movies.mjs';
+import {movieSectionKey,movieSectionEnabled,movieCalendarPath,readMovieCalendar,movieWatchlist,movieTotals,movieCaption} from '../src/movies.mjs';
 import {groupCalendarEpisodes} from '../src/calendar.mjs';
 import {makeTraktSession} from '../src/trakt-session.mjs';
 import {fromTrakt} from '../src/trakt-web.mjs';
@@ -41,4 +41,11 @@ test('local movie tracking survives watchlist changes; runtime and total correct
  assert.deepEqual(movieTotals({movies:{plays:23,minutes:3000}}),{plays:23,minutes:3000});
  assert.equal(movieCaption(item),'2026 · 2h 0m');
  assert.ok(!detailMenuGroups({movie:true}).flat().some(a=>a.id==='hide'||a.id==='drop'));
+});
+test('movies section preference is enabled by default and respects stored opt-outs',()=>{
+ assert.equal(movieSectionKey,'traky.movies-section.v1');
+ assert.equal(movieSectionEnabled(null),true);
+ assert.equal(movieSectionEnabled(undefined),true);
+ assert.equal(movieSectionEnabled('on'),true);
+ assert.equal(movieSectionEnabled('off'),false);
 });

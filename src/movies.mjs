@@ -1,6 +1,8 @@
 import {artworkUrl} from './artwork.mjs';
 import {sameTitle} from './trakt-sync.mjs';
 import {airCountdown} from './calendar.mjs';
+export const movieSectionKey='traky.movies-section.v1';
+export const movieSectionEnabled=value=>value==null||value==='on';
 export const isMovie=item=>item?.kind==='movie';
 export const isTrackable=item=>item?.kind==='show'||isMovie(item);
 export const movieCaption=item=>[item.year,Number.isFinite(item.runtime)&&item.runtime>0?Math.floor(item.runtime/60)+'h '+item.runtime%60+'m':'Movie'].filter(Boolean).join(' · ');
