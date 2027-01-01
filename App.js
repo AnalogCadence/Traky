@@ -21,7 +21,7 @@ import {authorize,enabled,openSession,fromTrakt,redirectUri} from './src/trakt-w
 import {previewClientId} from './src/trakt-public-config.mjs';
 import {supportsDeviceTrakt,restoreDeviceTrakt,connectDeviceTrakt} from './src/TraktDevice';
 import {sameTitle,watchCount,watchTimestamp,parseWatched,constructSyncState,resolveTitle,resolveEpisode,assertWrite} from './src/trakt-sync.mjs';
-import {addHistoryPage,combineWatches,recentMediaWatches,tvWatchTotal,tvWatchMinutes,localTvWatchMinutes,formatWatchTime} from './src/history.mjs';
+import {addHistoryPage,combineWatches,tvWatchTotal,tvWatchMinutes,localTvWatchMinutes,formatWatchTime} from './src/history.mjs';
 import {showPreference,showVisible} from './src/show-preferences.mjs';
 import {followedForUpNext,traktNextEpisode,upNextRows,traktQueue,traktUpNextRows,loadDirectUpNext} from './src/up-next.mjs';
 import {mediaUrl,traktImageUrl,cachedArtwork} from './src/artwork.mjs';
@@ -461,7 +461,7 @@ function TrakyApp(){
   return ()=>{clearInterval(timer);sub.remove();};
  },[calendarOpen]);
  const {width}=useWindowDimensions();
- const {tablet,twoPane,posterColumns,showHomeRecentlyWatched,homeUpcomingLimit}=tabletLayout(Platform.OS,width);
+ const {tablet,twoPane,posterColumns,homeUpcomingLimit}=tabletLayout(Platform.OS,width);
  const homeCalendar=(!compactHome||twoPane)&&tab==='Home'&&!query.trim();
  const wantsAll=sheet?.mode==='calendar'&&calendarView==='All shows';
  const [alertCalendar,setAlertCalendar]=useState(false);
@@ -911,8 +911,6 @@ function TrakyApp(){
  const historyRows=useMemo(()=>combineWatches(state.log,archive?.log),[state.log,archive]);
  const logs=historyRows.filter(e=>isTrackable(e.item));
  const movieQueue=movieWatchlist(state.saved,state.log,state.cloudWatched);
- const recentMovies=recentMediaWatches('movie',8,historyRows,remote?.movieRecent);
- const recentShows=recentMediaWatches('show',8,historyRows,remote?.episodeRecent);
  const accountWatchTotal=watchTotals?.session===traktSession?watchTotals:null;
  const accountWatches=!!traktSession;
  const localWatchCount=local.log.filter(e=>isSeries(e.item)&&e.episode||isMovie(e.item)).length;
@@ -1085,7 +1083,7 @@ function TrakyApp(){
    {watchState==='Up next'&&moreQueue()}
    {shown.some(m=>m.kind==='show'&&!episodeCache[m.key])&&<Meta>* Starter episodes until the full guide loads.</Meta>}</>;
   if(tab==='Home'){
-   if(homeMedia==='MOVIES')return <>{!iosButtons&&<Head>HOME</Head>}<MediaSegment selected={homeMedia} onSelect={setHomeMedia}/><MediaTransition selected={homeMedia}>{movieQueue.length?movieQueue.map(item=><MovieRow key={item.key} item={item} onPress={()=>open(item)} trailing={<WatchCircle disabled={syncBusy||!!(item.released&&item.released>today())} label={'Mark '+item.title+' as watched'} onMark={()=>log(item,null,today(),true)}/>}/>):fromAccount&&!remote&&syncBusy?null:<Empty title="Your movie watchlist is empty" copy="Save movies from Explore or Search." action="Explore movies" onPress={()=>{setExploreMedia('MOVIES');go('Explore');}}/>}{showHomeRecentlyWatched&&<><SectionHeading>RECENTLY WATCHED</SectionHeading>{recentMovies.length?recentMovies.map(row=><MovieRow key={row.id} item={row.item} caption={row.day+' · Watched'} onPress={()=>open(row.item)} trailing={<Txt style={{color:accent,fontSize:24}}>✓</Txt>}/>) :<Meta>No movies logged yet.</Meta>}</>}</MediaTransition></>;
+   if(homeMedia==='MOVIES')return <>{!iosButtons&&<Head>HOME</Head>}<MediaSegment selected={homeMedia} onSelect={setHomeMedia}/><MediaTransition selected={homeMedia}>{movieQueue.length?movieQueue.map(item=><MovieRow key={item.key} item={item} onPress={()=>open(item)} trailing={<WatchCircle disabled={syncBusy||!!(item.released&&item.released>today())} label={'Mark '+item.title+' as watched'} onMark={()=>log(item,null,today(),true)}/>}/>):fromAccount&&!remote&&syncBusy?null:<Empty title="Your movie watchlist is empty" copy="Save movies from Explore or Search." action="Explore movies" onPress={()=>{setExploreMedia('MOVIES');go('Explore');}}/>}</MediaTransition></>;
    const checkIn=<>
    {isSeries(state.checkIn?.item)&&canShow(state.checkIn.item)&&<EpisodeCard><Meta>NOW WATCHING ON THIS DEVICE</Meta><HeadText title={state.checkIn.item.title}/><Meta>{state.checkIn.episode?.name||'Episode'} · Local check-in</Meta><View style={[s.row,{gap:8}]}><Btn text="Log as watched" onPress={()=>log(state.checkIn.item,state.checkIn.episode)}/><Btn text="End check-in" onPress={()=>change({type:'clearCheckIn'})}/></View></EpisodeCard>}
 </>;
@@ -1103,13 +1101,11 @@ function TrakyApp(){
     next.length?next.slice(0,homeUpcomingLimit).map(({m,upcoming})=><MediaRow episodeCard key={m.key} item={m} caption={`${upcoming.airdate} · ${code(upcoming)} · ${upcoming.name}`} onPress={()=>{open(m);setEpisode(upcoming);}}/>):
     upNextLoading?null:<Meta>No scheduled releases found for your saved shows.</Meta>}
 </>;
-   const recent=showHomeRecentlyWatched?<>
-   <SectionHeading>RECENTLY WATCHED</SectionHeading>{recentShows.length?recentShows.map(e=><MovieRow item={e.item} key={e.id} onPress={()=>{open(e.item);setEpisode(e.episode);}} caption={`${code(e.episode)} · ${e.episode.name||'Episode'} · ${e.day}`} trailing={<Txt style={{color:accent,fontSize:24}}>✓</Txt>}/>):fromAccount&&!remote&&syncBusy?null:<Meta>No TV episodes logged yet.</Meta>}</>:null;
-   return <>{!iosButtons&&<Head>HOME</Head>}<MediaSegment selected={homeMedia} onSelect={setHomeMedia}/><MediaTransition selected={homeMedia}>{checkIn}{compactHome&&!twoPane?<>{queue}{recent}</>:twoPane?
+   return <>{!iosButtons&&<Head>HOME</Head>}<MediaSegment selected={homeMedia} onSelect={setHomeMedia}/><MediaTransition selected={homeMedia}>{checkIn}{compactHome&&!twoPane?queue:twoPane?
      <View style={s.tabletColumns}>
       <View style={[s.tabletSection,s.tabletMain]}><Head>Continue watching</Head>{queue}</View>
       <View style={s.tabletAside}><View style={s.tabletSection}>{upcoming}</View></View>
-     </View>:<>{queue}{upcoming}{recent}</>}</MediaTransition></>;
+     </View>:<>{queue}{upcoming}</>}</MediaTransition></>;
   }
   return <>{!profileHeader&&<View style={s.space}><Head>PROFILE</Head><Btn text="Settings" style={s.outlinedTile} onPress={()=>setSheet({mode:'settings'})}/></View>}
    {showProfile&&<View style={s.profileCard}>
