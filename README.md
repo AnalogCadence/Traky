@@ -1,10 +1,15 @@
 # Traky
 
-Traky is an independent TV and movie tracker for Android. Find shows and films, see upcoming releases, and log what you've watched. It does not stream video or include public reviews. TV metadata and artwork are provided by TVmaze and Trakt where available; Traky uses Trakt but is not endorsed or certified by Trakt.
+Traky is an independent TV and movie tracker for Android and iOS. Find shows and films, see upcoming releases, and log what you've watched. It does not stream video or include public reviews. TV metadata and artwork are provided by TVmaze and Trakt where available; Traky uses Trakt but is not endorsed or certified by Trakt.
 
 ## Download
 
-Get the latest signed APK from [GitHub Releases](https://github.com/AnalogCadence/Traky/releases/latest). Install updates over an existing release signed with the same certificate.
+Visit the [official website](https://trakytv.com/) for the latest downloads.
+
+- **Android:** Get the latest production-signed APK from [GitHub Releases](https://github.com/AnalogCadence/Traky/releases/latest). Install updates over an existing release signed with the same certificate.
+- **iOS:** Follow the [iOS installation guide](https://trakytv.com/ios-install) to download and sign the unsigned IPA for sideloading. Traky is not distributed through the App Store.
+
+For help, visit [Support](https://trakytv.com/support). See the [privacy notice](https://trakytv.com/privacy).
 
 ## Run
 
@@ -26,7 +31,7 @@ For authorized developers, use Firebase Console → Messaging → Create campaig
 
 Google Firebase Analytics measures first opens and active app instances automatically after the app loads. There is no startup opt-in popup. In Profile → Settings → Privacy, users can disable collection at any time; a saved opt-out is never overridden. Advertising identifiers, ad personalization and automatic screen reporting are disabled; no Trakt account, titles, or watch history are supplied. A first open after analytics is introduced is not proof of a new installation, and an active app instance is not proof of a unique person or a currently installed copy.
 
-In Firebase Console, link Google Analytics for the project and use Analytics → Dashboard for New users and Active users (choose the reporting period). Verify with DebugView on a consented test device before publishing; reports may be delayed. See the [privacy notice](https://gettraky.com/privacy).
+In Firebase Console, link Google Analytics for the project and use Analytics → Dashboard for New users and Active users (choose the reporting period). Verify with DebugView on a consented test device before publishing; reports may be delayed. See the [privacy notice](https://trakytv.com/privacy).
 
 ## Builds and releases
 
