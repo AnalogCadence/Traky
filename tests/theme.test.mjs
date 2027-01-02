@@ -13,7 +13,11 @@ test('appearance defaults to charcoal and preserves an explicitly saved light ch
  assert.equal(themeMode('dark'),'dark');
  assert.equal(themeMode('black'),'black');
  assert.equal(systemColorScheme('black'),'dark');
- assert.deepEqual(themeChoices.map(x=>x.value),['light','dark','black']);
+ assert.equal(themeMode('graphite'),'graphite');
+ assert.equal(systemColorScheme('graphite'),'dark');
+ assert.equal(palettes.graphite.paper,'#151517');
+ assert.equal(palettes.graphite.accent,mintAccent);
+ assert.deepEqual(themeChoices.map(x=>x.value),['light','dark','black','graphite']);
  assert.equal(palettes.black.paper,'#000000');
  assert.deepEqual(palettes.black.header,['#000000','#000000','#000000']);
 });
@@ -29,7 +33,8 @@ test('appearance keeps text, controls and tab labels readable in all modes',()=>
 test('backgrounds are neutral gray while keeping green accents',()=>{
  for(const [mode,p] of Object.entries(palettes)){
   for(const color of [p.paper,p.card,p.input,p.forest,p.subtle,p.episodeCard,p.episodeEdge,...p.header]){
-   assert.match(color,/^#([a-f\d]{2})\1\1$/i,`${mode} ${color}`);
+   if(mode==='graphite'){const [r,g,b]=color.slice(1).match(/../g).map(x=>parseInt(x,16));assert.ok(r===g&&b>=r&&b-r<=7,`${mode} ${color}`);}
+   else assert.match(color,/^#([a-f\d]{2})\1\1$/i,`${mode} ${color}`);
   }
   for(const bg of p.header){
    for(const fg of [p.headerText,p.headerPlaceholder]){

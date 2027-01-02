@@ -1,10 +1,10 @@
 export const themeStorageKey='traky.appearance.v1';
 export const mintAccent='#8FE8BB';
 // A new install uses charcoal; retain an explicitly saved light preference.
-export const themeMode=value=>value==='light'||value==='black'?value:'dark';
+export const themeMode=value=>value==='light'||value==='black'||value==='graphite'?value:'dark';
 export const systemColorScheme=mode=>mode==='light'?'light':'dark';
 export const statusBarStyle=(mode,overlayOpen=false)=>overlayOpen&&mode==='light'?'dark-content':'light-content';
-export const themeChoices=[{value:'light',label:'White'},{value:'dark',label:'Dark Grey'},{value:'black',label:'Pitch Black'}];
+export const themeChoices=[{value:'light',label:'White'},{value:'dark',label:'Dark Grey'},{value:'black',label:'Pitch Black'},{value:'graphite',label:'Graphite'}];
 
 export const palettes={
  light:{
@@ -22,6 +22,14 @@ export const palettes={
   input:'#212121',subtle:'#202020',tint:'#263730',track:'#393939',edge:'#6b6b6b',
   header:['#151515','#1d1d1d','#242424'],headerText:'#eeeeee',headerPlaceholder:'#c6c6c6',
   switchOff:'#656565',episodeCard:'#242424',episodeEdge:'#434343',
+ },
+ graphite:{
+  ink:'#f3f3f3',dim:'#b3b3b3',paper:'#151517',card:'#222225',accent:mintAccent,
+  forest:'#27272a',line:'#39393e',onAccent:'#151517',selection:'#343438',
+  onSelection:'#f1f1f1',tabActive:'#f3f3f3',tabInactive:'#b3b3b3',
+  input:'#212124',subtle:'#202023',tint:'#263730',track:'#39393e',edge:'#6b6b72',
+  header:['#151517','#151517','#151517'],headerText:'#eeeeee',headerPlaceholder:'#c6c6c6',
+  switchOff:'#656565',episodeCard:'#222225',episodeEdge:'#434348',
  },
  black:{
   ink:'#f3f3f3',dim:'#b3b3b3',paper:'#000000',card:'#101010',accent:mintAccent,
