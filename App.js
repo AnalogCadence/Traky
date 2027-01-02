@@ -13,6 +13,7 @@ import {useAnnouncements} from './src/TrakyAnnouncements';
 import {useUsageAnalytics} from './src/TrakyUsageAnalytics';
 import DetailMenu from './src/DetailMenu';
 import {menuLabel} from './src/menu-style.mjs';
+import {supportEmail,openSupportEmail} from './src/support-contact.mjs';
 import {detailMenuGroups} from './src/detail-menu.mjs';
 import {explorePosterColumns,minimalIosChrome,mobileTabScreens,nativeIosTabs,tabLabel} from './src/tab-layout.mjs';
 import {makeState,newId,reduce,sanitizeState,today,validDay,epKey,progress} from './src/model.mjs';
@@ -1072,6 +1073,7 @@ function TrakyApp(){
      <SettingsRow divider icon="layers" label="TRAKT API" accessibilityLabel="Trakt APIs and developer setup" onPress={()=>Linking.openURL('https://developer.trakt.tv/docs/authentication-oauth')}/>
      <SettingsRow divider icon="info" label="VERSION" value={appConfig.expo.version}/>
      <SettingsRow divider icon="code" label="DEVELOPER" value="AnalogCadence"/>
+     <SettingsRow divider icon="info" label="SUPPORT" description={supportEmail} accessibilityLabel={`Contact support at ${supportEmail}`} onPress={()=>openSupportEmail(url=>Linking.openURL(url),address=>Alert.alert('Email support',`No mail app could be opened. Contact us at ${address}.`))}/>
     </View>
     <Meta>Trakt is optional. While connected, new changes to matched titles sync automatically. Older local activity and private reviews stay on this device. Traky uses Trakt but is not endorsed or certified by Trakt.</Meta>
    </SettingsSection>
